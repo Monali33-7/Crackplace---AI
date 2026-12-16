@@ -22,7 +22,10 @@ class State(TypedDict):
 
 def extract_skills(state: State) -> dict:
     prompt = (
-        "List the technical skills required in this job description. "
+        "List only the REQUIRED technical skills in this job description. "
+        "Ignore anything listed as preferred or nice to have. "
+        "If the job accepts any one of several tools, return the category once, "
+        "for example 'Vector Database' instead of Chroma, Milvus, pgvector. "
         "Use short names like Python, Git, LangGraph.\n\n" + state["jd"]
     )
     result = llm.with_structured_output(Skills).invoke(prompt)
