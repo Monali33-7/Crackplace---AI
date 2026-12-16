@@ -1,0 +1,71 @@
+General Summary
+
+As an Associate Agentic Application Developer, you build and test the agents, tool wrappers and evaluation harnesses that power enterprise workflow automation. You implement well-defined agent phases and tool integrations using scaffold templates and established design patterns, under the guidance of senior engineers and domain experts. This role builds your working knowledge of agent design, knowledge systems and production-grade evaluation while you deliver reliable, tested code to the team's shared platform.
+
+Minimum Qualifications
+
+· Bachelor's degree in Computer Science, Engineering or related field and 0 to 2 years of software engineering experience, including internship or academic work on ML or LLM systems
+
+Principal Duties and Responsibilities
+
+Agent Implementation
+
+· Implement LangGraph agent nodes and edges for defined workflow phases using scaffold templates and established design pattern archetypes
+
+· Build MCP (Model Context Protocol) tool wrappers for assigned enterprise data sources; apply retry logic, auth integration and failure handling as specified by senior engineers
+
+· Document tool interactions and workflow steps that feed the skill/task maps and archetype classifications produced by senior engineers
+
+Knowledge Systems and RAG
+
+· Assist with RAG pipeline tasks: document ingestion, chunking experiments and embedding model comparisons under senior engineer review
+
+· Populate and validate ontology entries (OWL/RDF or equivalent) against guidance from domain experts
+
+· Record the reasoning behind each decision on whether a fact belongs in an ontology, a RAG index or a prompt, and flag open questions for review
+
+Evaluation and Regression
+
+· Write and maintain test cases and golden dataset entries for assigned agents, with domain expert review
+
+· Run evaluation suites in CI and report regressions on agent code changes and LLM model version updates
+
+· Investigate failing evaluation cases and identify whether the cause lies in the agent, the tool or the data
+
+Collaboration and Growth
+
+· Participate in discovery sessions with domain experts and capture workflow details accurately in team documentation
+
+· Seek and incorporate feedback from senior engineers and peers to improve code quality and communication
+
+· Contribute to the shared playbook by documenting patterns encountered during implementation
+
+Required Skills
+
+· Python: functions, classes, type annotations and unit testing with pytest
+
+· Working knowledge of LangChain, LangGraph or an equivalent graph-based agent framework
+
+· Familiarity with MCP (Model Context Protocol) or another tool-serving pattern
+
+· Basic experience with vector databases (Chroma, Milvus, pgvector or similar) or embedding pipelines
+
+· Git-based version control and familiarity with CI pipelines
+
+· Ability to explain technical work clearly to engineers and non-engineering domain experts
+
+Preferred Qualifications
+
+· Coursework, projects or internships in LLM applications, RAG or agent systems
+
+· Exposure to knowledge graphs or ontologies: OWL/RDF, SPARQL or equivalent structured knowledge systems
+
+· Experience with a workflow orchestration engine (Temporal, Airflow or equivalent) or with REST API integration using OAuth
+
+· Experience with golden dataset testing or LLM output evaluation
+
+· Contributions to open-source AI or agent tooling projects
+
+Minimum Qualifications:
+
+Bachelor's degree in Engineering, Information Systems, Computer Science, or related field.

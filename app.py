@@ -1,11 +1,32 @@
 from typing import TypedDict
+
+from dotenv import load_dotenv
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import StateGraph, START, END
+from pydantic import BaseModel
+
+load_dotenv()
+llm = ChatGoogleGenerativeAI(model="gemini-flash-latest")
+
+
+class Skills(BaseModel):
+    skills: list[str]
 
 
 class State(TypedDict):
+    jd: str
     my_skills: list[str]
     job_skills: list[str]
     missing_skills: list[str]
+
+
+def extract_skills(state: State) -> dict:
+    prompt = (
+        "List the technical skills required in this job description. "
+        "Use short names like Python, Git, LangGraph.\n\n" + state["jd"]
+    )
+    result = llm.with_structured_output(Skills).invoke(prompt)
+    return {"job_skills": result.skills}
 
 
 def find_gaps(state: State) -> dict:
@@ -15,14 +36,20 @@ def find_gaps(state: State) -> dict:
 
 
 builder = StateGraph(State)
+builder.add_node("extract_skills", extract_skills)
 builder.add_node("find_gaps", find_gaps)
-builder.add_edge(START, "find_gaps")
+builder.add_edge(START, "extract_skills")
+builder.add_edge("extract_skills", "find_gaps")
 builder.add_edge("find_gaps", END)
 graph = builder.compile()
 
 if __name__ == "__main__":
+    with open("jd.txt", encoding="utf-8") as f:
+        jd = f.read()
+
     result = graph.invoke({
-        "my_skills": ["Python", "Git", "PyTorch"],
-        "job_skills": ["Python", "Git", "LangGraph", "MCP"],
+        "jd": jd,
+        "my_skills": ["Python", "Git", "PyTorch", "OpenCV", "MySQL"],
     })
+    print("Job needs:", result["job_skills"])
     print("Missing skills:", result["missing_skills"])
