@@ -1,5 +1,6 @@
 from typing import TypedDict
 
+import chromadb
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import StateGraph, START, END
@@ -7,7 +8,7 @@ from pydantic import BaseModel
 from pypdf import PdfReader
 
 load_dotenv()
-llm = ChatGoogleGenerativeAI(model="gemini-flash-latest")
+llm = ChatGoogleGenerativeAI(model="gemini-flash-lite-latest")
 
 
 class Skills(BaseModel):
@@ -20,11 +21,25 @@ class State(TypedDict):
     my_skills: list[str]
     job_skills: list[str]
     missing_skills: list[str]
+    context: str
+    roadmap: str
 
 
 def read_pdf(path: str) -> str:
     reader = PdfReader(path)
     return "\n".join(page.extract_text() or "" for page in reader.pages)
+
+
+def build_collection(path: str):
+    with open(path, encoding="utf-8") as f:
+        sections = f.read().split("\n## ")
+    chunks = [s.removeprefix("## ").strip() for s in sections if s.strip()]
+    collection = chromadb.EphemeralClient().get_or_create_collection("notes")
+    collection.upsert(
+        documents=chunks,
+        ids=[f"chunk-{i}" for i in range(len(chunks))],
+    )
+    return collection
 
 
 def extract_skills(state: State) -> dict:
@@ -41,14 +56,15 @@ def extract_skills(state: State) -> dict:
 
 def match_resume(state: State) -> dict:
     prompt = (
-        "From the list of job skills, return only the ones this resume shows "
-        "the candidate already has. Do not count skills marked as planned or "
-        "currently learning. Copy each skill name exactly as written in the list.\n\n"
+        "From the list of job skills, return every one this resume shows the "
+        "candidate already has. A skill listed under Technical Skills, Programming "
+        "or Tools counts as one they have. Do not count skills listed under "
+        "Currently learning or described as planned. Check each job skill one by one. "
+        "Copy each skill name exactly as written in the list.\n\n"
         f"Job skills: {state['job_skills']}\n\nResume:\n{state['resume']}"
     )
     result = llm.with_structured_output(Skills).invoke(prompt)
     return {"my_skills": result.skills}
-
 
 def find_gaps(state: State) -> dict:
     have = {skill.lower() for skill in state["my_skills"]}
@@ -56,14 +72,43 @@ def find_gaps(state: State) -> dict:
     return {"missing_skills": missing}
 
 
+def retrieve(state: State) -> dict:
+    if not state["missing_skills"]:
+        return {"context": ""}
+    collection = build_collection("notes.md")
+    results = collection.query(
+        query_texts=state["missing_skills"],
+        n_results=min(2, collection.count()),
+    )
+    chunks = {doc for docs in results["documents"] for doc in docs}
+    return {"context": "\n\n".join(sorted(chunks))}
+
+
+def write_roadmap(state: State) -> dict:
+    if not state["missing_skills"]:
+        return {"roadmap": "No skill gaps found. Start applying!"}
+    prompt = (
+        "Write a short week-by-week learning roadmap in Markdown for a student "
+        "who is missing these skills. Give one practice task per skill. Only use "
+        "resource links that appear in the notes. If the notes don't cover a "
+        "skill, say so.\n\n"
+        f"Missing skills: {state['missing_skills']}\n\nNotes:\n{state['context']}"
+    )
+    return {"roadmap": str(llm.invoke(prompt).text)}
+
+
 builder = StateGraph(State)
 builder.add_node("extract_skills", extract_skills)
 builder.add_node("match_resume", match_resume)
 builder.add_node("find_gaps", find_gaps)
+builder.add_node("retrieve", retrieve)
+builder.add_node("write_roadmap", write_roadmap)
 builder.add_edge(START, "extract_skills")
 builder.add_edge("extract_skills", "match_resume")
 builder.add_edge("match_resume", "find_gaps")
-builder.add_edge("find_gaps", END)
+builder.add_edge("find_gaps", "retrieve")
+builder.add_edge("retrieve", "write_roadmap")
+builder.add_edge("write_roadmap", END)
 graph = builder.compile()
 
 if __name__ == "__main__":
@@ -78,3 +123,7 @@ if __name__ == "__main__":
     print("Job needs:", result["job_skills"])
     print("You have:", result["my_skills"])
     print("Missing skills:", result["missing_skills"])
+
+    with open("roadmap.md", "w", encoding="utf-8") as f:
+        f.write(result["roadmap"])
+    print("Roadmap saved to roadmap.md")
