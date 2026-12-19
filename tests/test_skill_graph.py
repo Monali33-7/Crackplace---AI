@@ -1,6 +1,6 @@
 import pytest
 
-from skill_graph import canonical_name, learning_order, load_graph, prerequisites
+from skill_graph import canonical_name, learning_order, load_graph, prerequisites, skills_mentioned
 
 
 @pytest.fixture(scope="module")
@@ -49,3 +49,17 @@ def test_learning_order_puts_basics_first(g):
     order = learning_order(g, ["LangGraph", "Git", "Python"])
     assert order.index("Python") < order.index("LangGraph")
     assert order[0] in {"Git", "Python"}
+
+
+def test_mentions_finds_skill_in_jd_text(g):
+    text = "Experience with pytest and CI/CD pipelines, plus Python."
+    assert skills_mentioned(g, text) == ["CI/CD", "Python", "pytest"]
+
+
+def test_mentions_ignores_partial_words(g):
+    assert "Git" not in skills_mentioned(g, "Built on GitHub")
+    assert "RAG" not in skills_mentioned(g, "Cloud storage systems")
+
+
+def test_mentions_matches_alias(g):
+    assert "MCP" in skills_mentioned(g, "Build tools with the Model Context Protocol")

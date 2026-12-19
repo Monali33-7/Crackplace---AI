@@ -7,8 +7,11 @@ from langgraph.graph import StateGraph, START, END
 from pydantic import BaseModel
 from pypdf import PdfReader
 
+from skill_graph import learning_order, load_graph, skills_mentioned
+
 load_dotenv()
 llm = ChatGoogleGenerativeAI(model="gemini-flash-lite-latest")
+ONTOLOGY = load_graph()
 
 
 class Skills(BaseModel):
@@ -51,7 +54,11 @@ def extract_skills(state: State) -> dict:
         "Use short names like Python, Git, LangGraph.\n\n" + state["jd"]
     )
     result = llm.with_structured_output(Skills).invoke(prompt)
-    return {"job_skills": result.skills}
+    skills = list(result.skills)
+    for name in skills_mentioned(ONTOLOGY, state["jd"]):
+        if name.lower() not in {s.lower() for s in skills}:
+            skills.append(name)
+    return {"job_skills": skills}
 
 
 def match_resume(state: State) -> dict:
@@ -94,12 +101,14 @@ def retrieve(state: State) -> dict:
 def write_roadmap(state: State) -> dict:
     if not state["missing_skills"]:
         return {"roadmap": "No skill gaps found. Start applying!"}
+    order = learning_order(ONTOLOGY, state["missing_skills"])
     prompt = (
         "Write a short week-by-week learning roadmap in Markdown for a student "
-        "who is missing these skills. Give one practice task per skill. Only use "
+        "who is missing these skills. Use exactly this order, one skill per week: "
+        f"{order}. Give one practice task per skill. Only use "
         "resource links that appear in the notes. If the notes don't cover a "
         "skill, say so.\n\n"
-        f"Missing skills: {state['missing_skills']}\n\nNotes:\n{state['context']}"
+        f"Notes:\n{state['context']}"
     )
     return {"roadmap": str(llm.invoke(prompt).text)}
 
