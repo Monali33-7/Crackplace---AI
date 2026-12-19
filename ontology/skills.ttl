@@ -1,0 +1,14 @@
+@prefix ex: <http://crackplace.example/skills#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Python      rdfs:label "Python"      ; ex:category "Language" .
+ex:Git         rdfs:label "Git"         ; ex:category "Tool" .
+ex:pytest      rdfs:label "pytest"      ; ex:category "Testing" ; ex:requires ex:Python .
+ex:CICD        rdfs:label "CI/CD"       ; ex:category "DevOps"  ; ex:requires ex:Git, ex:pytest .
+ex:LangChain   rdfs:label "LangChain"   ; ex:category "AI framework" ; ex:requires ex:Python .
+ex:LangGraph   rdfs:label "LangGraph"   ; ex:category "AI framework" ; ex:requires ex:LangChain .
+ex:VectorDB    rdfs:label "Vector Database" ; ex:category "Data" ; ex:requires ex:Python .
+ex:RAG         rdfs:label "RAG"         ; ex:category "AI technique" ; ex:requires ex:VectorDB, ex:LangChain .
+ex:MCP         rdfs:label "MCP"         ; ex:category "AI protocol" ; ex:requires ex:Python ; ex:alsoCalled "Model Context Protocol" .
+ex:OWL_RDF     rdfs:label "OWL/RDF"     ; ex:category "Knowledge graph" .
+ex:SPARQL      rdfs:label "SPARQL"      ; ex:category "Knowledge graph" ; ex:requires ex:OWL_RDF .
