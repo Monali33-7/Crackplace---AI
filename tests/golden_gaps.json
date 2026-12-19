@@ -1,0 +1,22 @@
+[
+  {"name":"no skills on resume","my_skills":[],"job_skills":["Python","pytest","Git"],"expected_missing":["Python","pytest","Git"]},
+  {"name":"has everything","my_skills":["Python","pytest","Git"],"job_skills":["Python","pytest","Git"],"expected_missing":[]},
+  {"name":"has nothing in common","my_skills":["C","MySQL"],"job_skills":["Python","Git"],"expected_missing":["Python","Git"]},
+  {"name":"lowercase on resume","my_skills":["python","git"],"job_skills":["Python","Git"],"expected_missing":[]},
+  {"name":"uppercase on resume","my_skills":["PYTHON"],"job_skills":["Python","LangGraph"],"expected_missing":["LangGraph"]},
+  {"name":"spaces around skill","my_skills":[" Python "],"job_skills":["Python","Git"],"expected_missing":["Git"]},
+  {"name":"spaces in job skill","my_skills":["Git"],"job_skills":[" Git ","MCP"],"expected_missing":["MCP"]},
+  {"name":"duplicate job skills","my_skills":["Git"],"job_skills":["MCP","MCP","Git"],"expected_missing":["MCP"]},
+  {"name":"empty job list","my_skills":["Python"],"job_skills":[],"expected_missing":[]},
+  {"name":"both empty","my_skills":[],"job_skills":[],"expected_missing":[]},
+  {"name":"keeps job order","my_skills":["Git"],"job_skills":["MCP","Git","RAG"],"expected_missing":["MCP","RAG"]},
+  {"name":"one gap of many","my_skills":["Python","Git","pytest"],"job_skills":["Python","pytest","Git","CI/CD"],"expected_missing":["CI/CD"]},
+  {"name":"extra resume skills ignored","my_skills":["Python","OpenCV","PyTorch"],"job_skills":["Python"],"expected_missing":[]},
+  {"name":"multi word skill match","my_skills":["Vector Database"],"job_skills":["Vector Database","RAG"],"expected_missing":["RAG"]},
+  {"name":"multi word mixed case","my_skills":["vector database"],"job_skills":["Vector Database"],"expected_missing":[]},
+  {"name":"symbol skill match","my_skills":["ci/cd"],"job_skills":["CI/CD"],"expected_missing":[]},
+  {"name":"full jd, partial resume","my_skills":["Python","Git","MySQL"],"job_skills":["Python","pytest","Git","CI/CD","LangChain","LangGraph","MCP","RAG","Vector Database"],"expected_missing":["pytest","CI/CD","LangChain","LangGraph","MCP","RAG","Vector Database"]},
+  {"name":"full jd, strong resume","my_skills":["Python","Git","pytest","CI/CD","LangChain","LangGraph","MCP"],"job_skills":["Python","pytest","Git","CI/CD","LangChain","LangGraph","MCP","RAG","Vector Database"],"expected_missing":["RAG","Vector Database"]},
+  {"name":"single missing skill","my_skills":["Python"],"job_skills":["Python","MCP"],"expected_missing":["MCP"]},
+  {"name":"alias not matched yet (known limit)","my_skills":["MCP"],"job_skills":["Model Context Protocol"],"expected_missing":[]}
+]

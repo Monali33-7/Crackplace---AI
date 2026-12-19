@@ -67,8 +67,15 @@ def match_resume(state: State) -> dict:
     return {"my_skills": result.skills}
 
 def find_gaps(state: State) -> dict:
-    have = {skill.lower() for skill in state["my_skills"]}
-    missing = [s for s in state["job_skills"] if s.lower() not in have]
+    have = {skill.strip().lower() for skill in state["my_skills"]}
+    seen = set(have)
+    missing = []
+    for skill in state["job_skills"]:
+        name = skill.strip()
+        key = name.lower()
+        if key not in seen:
+            missing.append(name)
+            seen.add(key)
     return {"missing_skills": missing}
 
 
