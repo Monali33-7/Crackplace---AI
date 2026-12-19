@@ -64,3 +64,28 @@ def skills_mentioned(g: Graph, text: str) -> list[str]:
         if re.search(pattern, text, flags=re.IGNORECASE) and label not in found:
             found.append(label)
     return sorted(found)
+
+
+OPTIONAL_HEADINGS = ("good to have", "nice to have", "preferred", "preferred qualifications", "bonus", "optional")
+REQUIRED_HEADINGS = ("requirements", "required", "qualifications", "must have", "responsibilities", "skills")
+OPTIONAL_WORDS = ("nice to have", "good to have", "preferred", "optional", "bonus")
+
+
+def required_text(text: str) -> str:
+    """Keep only lines that are not in an optional section or marked as optional."""
+    kept = []
+    optional_section = False
+    for line in text.splitlines():
+        clean = line.strip().strip("*#:-•").strip().lower()
+        if clean in OPTIONAL_HEADINGS:
+            optional_section = True
+            continue
+        if any(clean.startswith(h + ":") for h in OPTIONAL_HEADINGS):
+            continue
+        if clean in REQUIRED_HEADINGS:
+            optional_section = False
+            continue
+        if optional_section or any(w in clean for w in OPTIONAL_WORDS):
+            continue
+        kept.append(line)
+    return "\n".join(kept)

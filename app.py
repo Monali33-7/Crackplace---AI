@@ -7,7 +7,7 @@ from langgraph.graph import StateGraph, START, END
 from pydantic import BaseModel
 from pypdf import PdfReader
 
-from skill_graph import learning_order, load_graph, skills_mentioned
+from skill_graph import learning_order, load_graph, required_text, skills_mentioned
 
 load_dotenv()
 llm = ChatGoogleGenerativeAI(model="gemini-flash-lite-latest")
@@ -55,7 +55,7 @@ def extract_skills(state: State) -> dict:
     )
     result = llm.with_structured_output(Skills).invoke(prompt)
     skills = list(result.skills)
-    for name in skills_mentioned(ONTOLOGY, state["jd"]):
+    for name in skills_mentioned(ONTOLOGY, required_text(state["jd"])):
         if name.lower() not in {s.lower() for s in skills}:
             skills.append(name)
     return {"job_skills": skills}

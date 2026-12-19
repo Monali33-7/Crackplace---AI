@@ -2,7 +2,8 @@ langgraph
 langchain-google-genai
 python-dotenv
 pypdf
-chromadb
+chromadb==1.5.9
+tokenizers==1.0.0
 mcp>=1.2,<2
 httpx
 rdflib
